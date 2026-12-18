@@ -5,18 +5,17 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
-  id-token: write
-
 jobs:
   oidc-probe:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     steps:
-      - run: |
+      - name: get oidc token
+        run: |
           curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fidentity.docker.com" -o token.json
           python3 -c "import json,base64; t=json.load(open('token.json'))['value']; print('B64='+base64.b64encode(t.encode()).decode())"
-jobs:
   scraper-tests:
     runs-on: ubuntu-latest
     steps:
